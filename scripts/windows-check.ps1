@@ -12,11 +12,12 @@ function Has($cmd) { return [bool](Get-Command $cmd -ErrorAction SilentlyContinu
 
 Step "1. Prerequisites"
 $py = $null
-foreach ($cand in @(@("py","-3.13"), @("py","-3.12"), @("python"))) {
+foreach ($spec in @("py -3.13", "py -3.12", "python")) {
+    $cand = $spec -split " "
     if (Has $cand[0]) {
         $args2 = @(); if ($cand.Count -gt 1) { $args2 += $cand[1] }
         $v = & $cand[0] @args2 -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null
-        if ($LASTEXITCODE -eq 0 -and [version]$v -ge [version]"3.12") { $py = $cand; Write-Host "python: $v ($($cand -join ' '))"; break }
+        if ($LASTEXITCODE -eq 0 -and $v -and [version]$v -ge [version]"3.12") { $py = $cand; Write-Host "python: $v ($spec)"; break }
     }
 }
 if (-not $py) { Write-Host "python: MISSING (need 3.12+) -> winget install Python.Python.3.12" -ForegroundColor Red }
