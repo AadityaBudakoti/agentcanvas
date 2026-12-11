@@ -1,5 +1,7 @@
+import asyncio
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -38,3 +40,10 @@ def settings(tmp_path, repo) -> Settings:
         max_run_cost_usd=5.0, dry_run_delivery=True, protected_branches=["main", "master"],
         branch_prefix="agentcanvas/", allowed_origins=["http://localhost:5173"],
     )
+
+
+if sys.platform == "win32":
+    # psycopg async cannot run on Windows' default Proactor loop.
+    @pytest.fixture(scope="session")
+    def event_loop_policy():
+        return asyncio.WindowsSelectorEventLoopPolicy()

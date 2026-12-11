@@ -44,7 +44,7 @@ def load_dotenv(path: Path) -> None:
     """Minimal .env reader (KEY=VALUE, # comments). Never overrides variables already set."""
     if not path.is_file():
         return
-    for raw in path.read_text(encoding="utf-8").splitlines():
+    for raw in path.read_text(encoding="utf-8-sig").splitlines():  # tolerate BOM (PowerShell 5)
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue

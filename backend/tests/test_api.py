@@ -3,6 +3,7 @@ import asyncio
 import dataclasses
 import json
 import os
+import sys
 import threading
 import time
 
@@ -22,7 +23,8 @@ class LiveServer:
 
     def __init__(self, app, port):
         self.server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, loop="none", log_level="warning"))
-        self.thread = threading.Thread(target=lambda: asyncio.run(self.server.serve()), daemon=True)
+        self.thread = threading.Thread(target=lambda: asyncio.run(
+            self.server.serve(), loop_factory=asyncio.SelectorEventLoop if sys.platform == "win32" else None), daemon=True)
 
     def __enter__(self):
         self.thread.start()
