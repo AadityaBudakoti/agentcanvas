@@ -1,0 +1,25 @@
+# Loopback-only infrastructure. On Windows, run Ollama natively (official installer) for GPU
+# support; the `ollama` service below is an optional profile for Linux/macOS users.
+services:
+  postgres:
+    image: postgres:16-alpine          # pin a digest after your first pull for reproducibility
+    ports: ["127.0.0.1:5432:5432"]
+    environment:
+      POSTGRES_DB: agentcanvas
+      POSTGRES_USER: canvas
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U canvas -d agentcanvas"]
+      interval: 5s
+      retries: 10
+
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest        # pin a tag/digest you have tested
+    ports: ["127.0.0.1:11434:11434"]
+    volumes: [ollama_models:/root/.ollama]
+
+volumes:
+  postgres_data:
+  ollama_models:

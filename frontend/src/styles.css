@@ -1,0 +1,33 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; font-size: 13px; }
+body { margin: 0; background: #0f1117; color: #e2e8f0; }
+.app { display: flex; flex-direction: column; height: 100vh; }
+.toolbar, .palette { display: flex; gap: 6px; padding: 6px 10px; background: #161922; border-bottom: 1px solid #262b38; align-items: center; }
+.toolbar input { background: #0b0d12; border: 1px solid #334; color: inherit; padding: 5px 8px; border-radius: 4px; min-width: 200px; }
+button { background: #1e2533; color: inherit; border: 1px solid #334; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+button.primary, button.approve { background: #065f46; } button.danger, button.reject { background: #7f1d1d; }
+button.link { background: none; border: none; color: #38bdf8; padding: 0; }
+.status { margin-left: auto; opacity: .8; }
+.message { margin: 0; padding: 6px 10px; background: #1e293b; white-space: pre-wrap; cursor: pointer; }
+.message.error, .error { color: #fca5a5; }
+.main { flex: 1; display: flex; min-height: 0; } .main > .react-flow { flex: 1; }
+.node { width: 300px; background: #161922; border: 2px solid #334155; border-radius: 10px; }
+.node.selected { box-shadow: 0 0 0 2px #38bdf8aa; }
+.status-running, .status-queued { border-color: #34d399; } .status-completed { border-color: #059669; }
+.status-error { border-color: #f43f5e; } .status-awaiting_approval { border-color: #f59e0b; } .status-muted { opacity: .5; }
+.node header { display: flex; justify-content: space-between; padding: 6px 10px; background: #1e222d; border-radius: 8px 8px 0 0; }
+.pill { font-family: monospace; font-size: 10px; background: #0b0d12; padding: 1px 6px; border-radius: 9px; }
+.sockets { display: flex; justify-content: space-between; padding: 4px 10px; font: 10px monospace; border-bottom: 1px solid #262b38; }
+.socket { position: relative; padding: 2px 0; } .socket.out { text-align: right; }
+.body { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; opacity: .95; }
+.field input, .field select, .field textarea { background: #0b0d12; color: inherit; border: 1px solid #334; border-radius: 4px; padding: 4px; font-size: 11px; }
+.toggles { display: flex; gap: 10px; font-size: 11px; }
+.logs { background: #0b0d12; border: 1px solid #262b38; border-radius: 4px; padding: 4px; font: 10px monospace; color: #86efac; }
+.logs-head { display: flex; justify-content: space-between; color: #94a3b8; }
+.line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.approval { width: 520px; overflow: auto; background: #161922; border-left: 1px solid #262b38; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.approval textarea { background: #0b0d12; color: inherit; border: 1px solid #334; min-height: 50px; }
+.flags { color: #fbbf24; margin: 0; padding-left: 16px; }
+.diff { background: #0b0d12; font: 11px monospace; max-height: 55vh; overflow: auto; margin: 0; padding: 6px; }
+.diff .add { color: #86efac; } .diff .del { color: #fca5a5; }
+.mono { font-family: monospace; } .small { font-size: 11px; opacity: .8; } .row { display: flex; gap: 8px; }

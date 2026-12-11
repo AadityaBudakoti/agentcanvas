@@ -1,0 +1,29 @@
+# AgentCanvas provider registry (single source of truth for ids, credentials and prices).
+#
+# Prices are USD per 1M tokens. Model ids and prices change often, so v1 never hardcodes
+# them in code: model lists are fetched live from each provider, and prices live here.
+# A paid provider's model with NO price entry is refused by policy (fail-closed), so a
+# typo can never turn into an unbounded bill. Copy current numbers from:
+#   Anthropic: https://www.anthropic.com/pricing#api
+#   Gemini:    https://ai.google.dev/gemini-api/docs/pricing
+providers:
+  ollama:
+    kind: ollama
+    paid: false
+  anthropic:
+    kind: anthropic
+    paid: true
+    env: ANTHROPIC_API_KEY
+    keyring: anthropic_api_key
+  gemini:
+    kind: gemini
+    paid: true          # set prices to 0 below if you only use the free tier
+    env: GEMINI_API_KEY
+    keyring: gemini_api_key
+
+prices:
+  anthropic: {}
+    # example shape (fill with real values):
+    # "claude-sonnet-5-5": { input: 0.0, output: 0.0 }
+  gemini: {}
+    # "gemini-flash-latest": { input: 0.0, output: 0.0 }
