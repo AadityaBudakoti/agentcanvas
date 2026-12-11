@@ -73,7 +73,7 @@ if ($py) {
     Write-Host "install exit code: $LASTEXITCODE"
 
     Step "5. agentcanvas doctor"
-    & (Join-Path $Root "backend\.venv\Scripts\agentcanvas.exe") doctor
+    & (Join-Path $Root "backend\.venv\Scripts\agentcanvas.exe") doctor 2>&1 | ForEach-Object { "$_" }
     Write-Host "doctor exit code: $LASTEXITCODE"
 
     Step "6. Test suite"

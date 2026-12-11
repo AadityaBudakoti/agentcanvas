@@ -37,6 +37,9 @@ async def _doctor() -> int:
     try:
         await pool.open(wait=True, timeout=10)
         store = Store(pool)
+        applied = await store.migrate()  # a fresh database has no schema yet
+        if applied:
+            print(f"[OK  ] migrations applied: {applied}")
     except Exception as exc:
         print(f"[FAIL] database: {exc}")
     checks = await doctor.run_checks(s, store)

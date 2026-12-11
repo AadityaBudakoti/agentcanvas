@@ -62,8 +62,12 @@ def git_env() -> dict[str, str]:
 
 
 async def git(args: list[str], *, cwd: str | Path | None = None, timeout: float = 60.0,
-              stdin: bytes | None = None, run_id: str | None = None) -> tuple[int, bytes, bytes]:
-    cmd = [*GIT_BASE, *_hooks_off()]
+              stdin: bytes | None = None, run_id: str | None = None,
+              user_repo: bool = False) -> tuple[int, bytes, bytes]:
+    """`user_repo=True` for commands on YOUR checkout: keep your own line-ending config.
+    (Git for Windows defaults to autocrlf=true; forcing it off made every CRLF file look
+    modified, so every real Windows repo was reported as dirty.)"""
+    cmd = [*(["git"] if user_repo else GIT_BASE), *_hooks_off()]
     if cwd is not None:
         cmd += ["-C", str(cwd)]
     return await run_proc([*cmd, *args], env=git_env(), timeout=timeout, stdin=stdin, run_id=run_id)
@@ -77,11 +81,11 @@ async def git_ok(args: list[str], **kw) -> bytes:
 
 
 async def head_sha(repo: Path) -> str:
-    return (await git_ok(["rev-parse", "HEAD"], cwd=repo)).decode().strip()
+    return (await git_ok(["rev-parse", "HEAD"], cwd=repo, user_repo=True)).decode().strip()
 
 
 async def is_clean(repo: Path) -> bool:
-    out = await git_ok(["status", "--porcelain", "--untracked-files=no"], cwd=repo)
+    out = await git_ok(["status", "--porcelain", "--untracked-files=no"], cwd=repo, user_repo=True)
     return not out.strip()
 
 

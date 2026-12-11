@@ -31,14 +31,14 @@ def trailer(key: str) -> str:
 
 
 async def _branch_exists(repo: Path, branch: str) -> bool:
-    code, _, _ = await git(["rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"], cwd=repo)
+    code, _, _ = await git(["rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"], cwd=repo, user_repo=True)
     return code == 0
 
 
 async def find_local(repo: Path, branch: str, key: str) -> str | None:
     if not await _branch_exists(repo, branch):
         return None
-    msg = (await git_ok(["log", "-1", "--format=%B", f"refs/heads/{branch}"], cwd=repo)).decode()
+    msg = (await git_ok(["log", "-1", "--format=%B", f"refs/heads/{branch}"], cwd=repo, user_repo=True)).decode()
     if trailer(key) in msg:
         return f"branch:{branch}"
     raise DeliveryConflict(f"Branch '{branch}' already exists and was not created by this delivery.")
@@ -82,12 +82,12 @@ async def find_pr(repo: Path, branch: str, key: str) -> str | None:
 
 
 async def default_base_branch(repo: Path) -> str:
-    code, out, _ = await git(["symbolic-ref", "--short", "refs/remotes/origin/HEAD"], cwd=repo)
+    code, out, _ = await git(["symbolic-ref", "--short", "refs/remotes/origin/HEAD"], cwd=repo, user_repo=True)
     return out.decode().strip().removeprefix("origin/") if code == 0 and out.strip() else "main"
 
 
 async def create_pr(repo: Path, branch: str, key: str, title: str) -> str:
-    await git_ok(["push", "-q", "origin", f"refs/heads/{branch}:refs/heads/{branch}"], cwd=repo, timeout=120)
+    await git_ok(["push", "-q", "origin", f"refs/heads/{branch}:refs/heads/{branch}"], cwd=repo, timeout=120, user_repo=True)
     base = await default_base_branch(repo)
     body = f"Created by AgentCanvas after human approval.\n\n{trailer(key)}\n"
     return (await _gh(["pr", "create", "--head", branch, "--base", base, "--title", title, "--body", body], repo)).strip()

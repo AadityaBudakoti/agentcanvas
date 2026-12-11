@@ -62,3 +62,25 @@ async def test_local_delivery_is_idempotent(repo, tmp_path):
     # user's checkout untouched
     assert subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True).stdout == b""
     assert b"a + b" not in (repo / "app.py").read_bytes()
+
+
+async def test_windows_autocrlf_repo_is_clean(tmp_path):
+    """Git for Windows default: core.autocrlf=true, CRLF on disk, LF in the index.
+    The user's checkout must read as clean, and our clone must still be LF-exact."""
+    root = tmp_path / "repos" / "win"
+    root.mkdir(parents=True)
+    run = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a],  # noqa: E731
+                                    cwd=root, check=True, capture_output=True)
+    run("init", "-q", "-b", "main")
+    run("config", "core.autocrlf", "true")
+    (root / "a.txt").write_bytes(b"one\r\ntwo\r\n")
+    run("add", "-A")
+    run("commit", "-q", "-m", "init")
+    import os, time
+    later = time.time() + 5
+    os.utime(root / "a.txt", (later, later))  # defeat git's stat cache: force a content re-check
+    from agentcanvas.repo import is_clean
+    assert await is_clean(root)
+    ws = tmp_path / "clone"
+    await clone_at(root, await head_sha(root), ws)
+    assert (ws / "a.txt").read_bytes() == b"one\ntwo\n"
