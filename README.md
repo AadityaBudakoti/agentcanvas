@@ -49,6 +49,10 @@ scripts/    Windows setup/verification
 cd backend; pytest
 ```
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 MIT
